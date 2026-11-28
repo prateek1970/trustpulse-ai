@@ -48,6 +48,52 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({ onSelectDi
   ]);
 
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
+  const [isCreatingCheckout, setIsCreatingCheckout] = useState(false);
+
+  const fetchLiveTransactions = async () => {
+    try {
+      const res = await api.getTransactions();
+      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+        const mapped: Transaction[] = res.data.map((item: any) => ({
+          orderId: item.orderId || item.order_id || item.transaction_reference,
+          amount: Number(item.amount),
+          merchantName: item.merchantName || item.merchant_name || 'Standard Merchant',
+          paymentMode: item.paymentMode || item.payment_method || 'UPI',
+          status: item.status === 'SUCCESSFUL' ? 'TXN_SUCCESS' : (item.status === 'FAILED' ? 'TXN_FAILURE' : 'PENDING'),
+          verified: Boolean(item.backendVerified ?? item.backend_verified),
+          transactedAt: item.created_at ? new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recent'
+        }));
+        setTransactions(mapped);
+      }
+    } catch (err) {
+      console.warn('Could not load live transactions from backend, using seed cache', err);
+    }
+  };
+
+  React.useEffect(() => {
+    fetchLiveTransactions();
+  }, []);
+
+  const handleSimulateNewCheckout = async () => {
+    setIsCreatingCheckout(true);
+    try {
+      const amounts = [1499.00, 2499.00, 7850.00, 450.00];
+      const merchants = ['Electronics Hub Staging', 'QuickMart Groceries', 'Luxury Travel Desk'];
+      const randomAmount = amounts[Math.floor(Math.random() * amounts.length)];
+      const randomMerchant = merchants[Math.floor(Math.random() * merchants.length)];
+
+      const orderRes = await api.createOrder(randomAmount, randomMerchant, 'UPI');
+      if (orderRes.success && orderRes.data?.orderId) {
+        // Automatically verify S2S with Paytm gateway
+        await api.verifyPayment(orderRes.data.orderId);
+        await fetchLiveTransactions();
+      }
+    } catch (err: any) {
+      alert(`Error creating sandbox checkout: ${err.message}`);
+    } finally {
+      setIsCreatingCheckout(false);
+    }
+  };
 
   const handleVerifyBackend = async (orderId: string) => {
     setVerifyingId(orderId);
@@ -79,6 +125,15 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({ onSelectDi
             Rule 7 & 8: Never trust client success. Every order is verified server-to-server.
           </p>
         </div>
+
+        <button
+          onClick={handleSimulateNewCheckout}
+          disabled={isCreatingCheckout}
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold shadow-lg shadow-indigo-600/25 transition-all"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isCreatingCheckout ? 'animate-spin' : ''}`} />
+          {isCreatingCheckout ? 'Initiating Gateway...' : '+ Simulate Paytm Checkout'}
+        </button>
       </div>
 
       <div className="overflow-x-auto">

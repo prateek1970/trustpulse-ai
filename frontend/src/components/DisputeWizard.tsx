@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, Send, Bot, ShieldCheck, AlertCircle, Loader2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Send, Bot, ShieldCheck, AlertCircle, Loader2, Volume2, Square } from 'lucide-react';
 import { api } from '../services/api';
 import { Transaction } from './TransactionsTable';
 
@@ -25,25 +25,64 @@ export const DisputeWizard: React.FC<DisputeWizardProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [activeStep, setActiveStep] = useState<string | null>(null);
   const [resolutionVerdict, setResolutionVerdict] = useState<any>(null);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const audioRef = React.useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (voiceTranscript) {
+      setStatement(voiceTranscript);
+    }
+  }, [voiceTranscript]);
+
+  const handleSpeakVerdict = async (textToSpeak: string) => {
+    if (isPlayingAudio) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      window.speechSynthesis?.cancel();
+      setIsPlayingAudio(false);
+      return;
+    }
+
+    setIsPlayingAudio(true);
+    try {
+      const res = await api.synthesizeSpeech(textToSpeak);
+      if (res.success && res.data?.audioBase64) {
+        const audio = new Audio(`data:audio/mp3;base64,${res.data.audioBase64}`);
+        audioRef.current = audio;
+        audio.onended = () => setIsPlayingAudio(false);
+        await audio.play();
+        return;
+      }
+    } catch {
+      // Fallback
+    }
+
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      utterance.onend = () => setIsPlayingAudio(false);
+      window.speechSynthesis.speak(utterance);
+    } else {
+      setIsPlayingAudio(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
 
     try {
-      setActiveStep('1. Customer Agent: Ingesting claim & parsing voice transcript...');
+      setActiveStep('1. trustpulse-agent: Ingesting claim & voice transcript...');
       await new Promise(r => setTimeout(r, 800));
 
-      setActiveStep('2. Investigator Agent: Calling Paytm Staging telemetry & 3DS logs...');
+      setActiveStep('2. trustpulse-agent: Inspecting verified Paytm payment telemetry & 3DS logs...');
       await new Promise(r => setTimeout(r, 1000));
 
-      setActiveStep('3. Risk Agent: Computing fraud velocity & friendly-fraud probability...');
+      setActiveStep('3. trustpulse-agent: Computing fraud risk score & ledger match...');
       await new Promise(r => setTimeout(r, 900));
 
-      setActiveStep('4. Reconciliation Agent: Matching internal ledger against Paytm settlement...');
-      await new Promise(r => setTimeout(r, 900));
-
-      setActiveStep('5. Resolution Agent: Evaluating Straight-Through-Processing policy limits...');
+      setActiveStep('4. trustpulse-agent: Arbitrating Straight-Through-Processing policy limits...');
 
       const res = await api.createDispute({
         orderId: selectedTxn.orderId,
@@ -53,7 +92,13 @@ export const DisputeWizard: React.FC<DisputeWizardProps> = ({
       });
 
       if (res.success && res.data) {
-        setResolutionVerdict(res.data);
+        // Step 6 & 7: Trigger Nasiko Payment Investigator Agent to investigate verified facts
+        const invRes = await api.investigateDispute(res.data.disputeId);
+        if (invRes.success && invRes.data) {
+          setResolutionVerdict(invRes.data);
+        } else {
+          setResolutionVerdict(res.data);
+        }
         onDisputeCreated();
       }
     } catch (err: any) {
@@ -79,7 +124,7 @@ export const DisputeWizard: React.FC<DisputeWizardProps> = ({
           File Transaction Dispute
         </h3>
         <p className="text-xs text-slate-400 mb-4">
-          Autonomous multi-agent investigation coordinated via Nasiko A2A.
+          Autonomous investigation &amp; resolution coordinated via Nasiko A2A.
         </p>
 
         {resolutionVerdict ? (
@@ -102,9 +147,25 @@ export const DisputeWizard: React.FC<DisputeWizardProps> = ({
                   </>
                 )}
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                {resolutionVerdict.resolution_summary || 'Your dispute has been processed by the Nasiko Agent Collective.'}
+              <p className="text-xs text-slate-300 leading-relaxed mb-3">
+                {resolutionVerdict.resolution_summary || resolutionVerdict.explanation || 'Your dispute has been processed by trustpulse-agent on Nasiko.'}
               </p>
+
+              <button
+                type="button"
+                onClick={() => handleSpeakVerdict(resolutionVerdict.resolution_summary || resolutionVerdict.explanation || 'Investigation completed.')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/40 transition-colors"
+              >
+                {isPlayingAudio ? (
+                  <>
+                    <Square className="w-3.5 h-3.5 text-red-400" /> Stop Spoken Verdict
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="w-3.5 h-3.5 text-indigo-400" /> Listen to AI Verdict (ElevenLabs Voice)
+                  </>
+                )}
+              </button>
             </div>
 
             <button
@@ -164,11 +225,11 @@ export const DisputeWizard: React.FC<DisputeWizardProps> = ({
             >
               {submitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Orchestrating 5 Agents...
+                  <Loader2 className="w-4 h-4 animate-spin" /> Orchestrating trustpulse-agent...
                 </>
               ) : (
                 <>
-                  <Send className="w-4 h-4" /> Launch Nasiko Multi-Agent Investigation
+                  <Send className="w-4 h-4" /> Launch Investigation via Nasiko
                 </>
               )}
             </button>

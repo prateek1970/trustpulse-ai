@@ -6,7 +6,7 @@ dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 dotenv.config();
 
 export const config = {
-  port: parseInt(process.env.PORT || '5000', 10),
+  port: parseInt(process.env.PORT || '5001', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
   apiPrefix: process.env.API_PREFIX || '/api/v1',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:3000',
@@ -18,13 +18,13 @@ export const config = {
 
   // Paytm Payment Gateway (Staging)
   paytm: {
-    environment: process.env.PAYTM_ENVIRONMENT || 'STAGE',
+    environment: process.env.PAYTM_ENV || process.env.PAYTM_ENVIRONMENT || 'STAGING',
     mid: process.env.PAYTM_MID || 'YOUR_PAYTM_STAGE_MERCHANT_ID',
     merchantKey: process.env.PAYTM_MERCHANT_KEY || 'YOUR_PAYTM_STAGE_MERCHANT_KEY',
     website: process.env.PAYTM_WEBSITE || 'WEBSTAGING',
     channelId: process.env.PAYTM_CHANNEL_ID || 'WEB',
     industryTypeId: process.env.PAYTM_INDUSTRY_TYPE_ID || 'Retail',
-    callbackUrl: process.env.PAYTM_CALLBACK_URL || 'http://localhost:5000/api/v1/payments/paytm/callback',
+    callbackUrl: process.env.PAYTM_CALLBACK_URL || 'http://localhost:5001/api/v1/payments/paytm/callback',
     statusApiUrl: 'https://securegw-stage.paytm.in/v3/order/status',
     initiateApiUrl: 'https://securegw-stage.paytm.in/theia/api/v1/initiateTransaction'
   },
@@ -32,13 +32,14 @@ export const config = {
   // ElevenLabs Conversational Voice AI
   elevenLabs: {
     apiKey: process.env.ELEVENLABS_API_KEY || '',
-    agentId: process.env.ELEVENLABS_AGENT_ID || ''
+    agentId: process.env.ELEVENLABS_AGENT_ID || '',
+    defaultVoiceId: process.env.ELEVENLABS_VOICE_ID || '21m00Tcm4TlvDq8ikWAM' // Rachel voice
   },
 
   // Nasiko Agent Runtime
   nasiko: {
-    serverUrl: process.env.NASIKO_SERVER_URL || 'http://localhost:8080',
-    agentToken: process.env.NASIKO_AGENT_TOKEN || '',
+    serverUrl: process.env.NASIKO_BASE_URL || process.env.NASIKO_SERVER_URL || 'http://localhost:8080',
+    agentToken: process.env.NASIKO_API_KEY || process.env.NASIKO_AGENT_TOKEN || '',
     openaiBaseUrl: process.env.OPENAI_BASE_URL || 'http://localhost:8080/v1'
   },
 
