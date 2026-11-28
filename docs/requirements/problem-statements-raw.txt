@@ -1,0 +1,214 @@
+﻿TALK-N-OPS AI-BUILDATHON
+Problem Statement: Is a Cheaper Model Good Enough for Your Work?
+Built on the open-source Nasiko runtime (Apache-2.0).
+Event details
+	
+
+	Dates
+	Nov 28
+	Team size
+	1 to 4 people
+	Prizes
+	30k
+	Submission form
+	Updated
+	Help
+	Nasiko Discord
+	The problem
+Teams now spend real money on AI agents, and most of it goes to the biggest model available, because nobody can prove a cheaper one would do. Public leaderboards don't settle it: they measure someone else's tasks, not the code in your own repository or the questions your own agents answer.
+What a team actually needs to know is concrete: "On the work we really do, model X solves 64% of what our current model solves, at 71% lower cost." Getting that answer today means building a private benchmark by hand. Nobody has time for that, so the question never gets answered and the bill keeps growing.
+Nasiko already has the start of an answer. Replay evals take coding tasks a team has finished with Claude Code and turn them into a private, SWE-bench-style benchmark:
+1. Harvest. Each session is linked to the commit it produced. The commit is split into the fix and the tests it added.
+2. Rewrite and screen. A model rewrites the original request as an issue. Reviewer models drop tasks with a vague request or tests that would reject a correct fix.
+3. Gate. The tests run against the old code and the fixed code, several times, to find the tests the fix makes pass and to drop flaky ones.
+4. Replay. Each candidate model attempts every task through the opencode agent, in a sandbox whose only network access is Nasiko's LLM Router.
+5. Grade. In a fresh container with no network, an attempt counts as resolved only if every hidden test passes. Cost is the router's own figure, never an estimate.
+It works, but only in a narrow slice: Claude Code sessions, Rust (Cargo) repositories, and one replay agent. Most teams write Python or TypeScript, use several coding agents, and also run agents that aren't coding agents at all.
+Your challenge
+Extend Nasiko's evals so that more teams can answer "which model is good enough for our work, and what does it cost?" with real numbers from their own work.
+Pick one of these three directions:
+Direction
+	What you build
+	Good fit if you know
+	Where to start
+	1. More languages
+	Detect build and test commands for Python (pytest), JavaScript/TypeScript (npm, vitest, jest) or Go, and separate test files from the fix, so repositories in those languages can become datasets
+	Python or JavaScript testing, plus some Rust
+	evals/src/spec.rs, patch.rs, gate.rs, testlog.rs
+	2. More session sources
+	Build tasks from Codex or OpenCode sessions, not only Claude Code, so teams that use those coding agents can run evals on their own work too
+	Rust, and using Codex or OpenCode yourself
+	evals/src/session/
+	3. Better pipeline and reports
+	Improve the existing flow, so more of a team's sessions become valid tasks: link more sessions to their commits, or screen tasks more accurately. Or make the result easier to act on: confidence that holds up with few tasks, failures grouped by cause, or a recommended model per kind of task
+	Rust, or statistics, data analysis or UX plus light Rust
+	evals/src/link.rs, harvest.rs, screen.rs, report.rs, cost.rs
+	Whatever you pick, the bar is the same: it must produce real numbers from real work. That means your own sessions, or a public repository whose commit history you replay. A feature with no numbers attached doesn't meet the bar.
+What to submit
+1. Repository or pull request. A pull request against Nasiko-Labs/nasiko is preferred. A fork or a standalone repository is fine if it runs against a Nasiko server.
+2. The results. The eval report your work produced: how many tasks were built and from how many sessions, resolved rate and cost per task for each model, and a one-line conclusion such as "model X is good enough for this repository at N% of the cost."
+3. Demo video, 3 minutes or less, from input sessions to the final report.
+4. One page covering: the direction you chose, what you changed, how you know the grading is trustworthy, and what still fails.
+Judging
+Criterion
+	Weight
+	What judges look for
+	Impact
+	25%
+	How much your change widens who can use evals (new languages, new session sources) or improves the existing pipeline and the decisions people make from it (more valid tasks, clearer and more reliable reports)
+	Trustworthy results
+	25%
+	Grading that can't be gamed, flaky tests handled, honest error bars, no leaked answers
+	Real numbers
+	20%
+	Run end to end on real data; the conclusion follows from the numbers
+	Engineering quality
+	20%
+	Tests, clean code (docs/CLEAN_CODE_GUIDE.md), runs from the README; for Rust: cargo fmt, cargo check and cargo clippy with zero warnings
+	Demo and clarity
+	10%
+	A judge understands the result in three minutes
+	Bonus points:
+* an eval that blocks a deploy or a model switch that would make results worse;
+* a finding that surprises you, such as a small model beating a large one on a class of tasks.
+Quick start: run the existing evals (about 45 minutes)
+Do this first, before you change any code. By the end you will have one finished eval run: your own Claude Code work replayed on two models, with a score and a cost for each.
+What you need
+* Docker with Compose V2 (Docker Desktop is fine), and at least 16 GB of memory for Docker.
+* Claude Code installed and signed in.
+* A GitHub account, and a Rust repository on GitHub you can push to. A fork of any small Rust crate works.
+* An API key for at least one model provider (OpenAI or Anthropic). Two models from the same provider are enough to compare.
+* Rust 1.88+, only if you will change the Nasiko code.
+Step 1: Install the CLI
+# macOS and Linux
+curl -fsSL https://registry.nasiko.com/r/nasiko/install | bash
+
+# Windows (PowerShell)
+irm https://registry.nasiko.com/r/nasiko/install-ps1 | iex
+Check with nasiko --version: it must be 0.3.0 or later. If it is older, an earlier install is ahead of the new one on your PATH; remove it.
+Step 2: Create a GitHub OAuth app
+Evals read your repository through your GitHub account, so the server needs an OAuth app.
+1. Open https://github.com/settings/developers → OAuth Apps → New OAuth App.
+2. Homepage URL: http://localhost:8080.
+3. Authorization callback URL: http://localhost:8080/api/auth/github/callback.
+4. Create it, then generate a client secret. Keep the client ID and secret for the next step.
+Step 3: Start the server with evals on
+git clone https://github.com/Nasiko-Labs/nasiko.git && cd nasiko
+cp .env.example .env
+Add these lines to .env:
+OPENAI_API_KEY=sk-...                     # used by the dashboard chat and routing
+EVAL_ENABLED=true                         # this server builds datasets and runs evals
+EVAL_ROUTER_URL=http://server:8080        # how eval sandboxes reach the server under Compose
+GITHUB_CLIENT_ID=...                      # from step 2
+GITHUB_CLIENT_SECRET=...                  # from step 2
+GITHUB_CALLBACK_URL=http://localhost:8080/api/auth/github/callback
+Then start it:
+docker compose up -d                      # the first build takes a few minutes
+docker compose logs -f server             # wait until it is listening, then Ctrl-C
+Open http://localhost:8080 and sign in as admin / changeme.
+Step 4: Connect the CLI and GitHub
+nasiko connect http://localhost:8080      # admin / changeme
+nasiko github connect                     # opens GitHub in your browser
+Step 5: Add the models you want to compare
+Each model in an eval is one of your LLM configs. Create one per model, in the dashboard under LLM router in the sidebar, or with the CLI:
+nasiko llm-config create --name gpt-4o --provider openai --model gpt-4o \
+ --api-key-secret OPENAI_API_KEY --secret-value "$OPENAI_API_KEY"
+nasiko llm-config create --name gpt-4o-mini --provider openai --model gpt-4o-mini \
+ --api-key-secret OPENAI_API_KEY
+The model must be in Nasiko's price list, so every result has a real cost. A model without a price is refused before the run starts. For a fair comparison, also add the model your Claude Code sessions used (for example a Claude Sonnet model with --provider anthropic). The UI ticks it for you.
+Step 6: Report your Claude Code sessions to Nasiko
+nasiko agents setup                       # connects Claude Code and imports past sessions
+nasiko agents status                      # import progress
+Keep the chat history on: don't pass --no-content. Tasks are built from your prompts and edits.
+Step 7: Make a session that can become a task
+A session becomes an eval task only if all of these are true:
+* it ran in a Rust (Cargo) repository on GitHub that your GitHub account can read;
+* it edited files, and the work was committed during the session or up to two hours after, on its branch or the default branch, and pushed;
+* the commit adds or changes tests that fail before the fix and pass after it.
+If you have no such sessions yet, make a few (about 10 minutes each):
+1. Open Claude Code in your Rust repository.
+2. Ask for a small, testable change, for example: "parse_duration panics on an empty string. Make it return an error instead, and add a unit test for it."
+3. When it is done, commit the fix and the test together, and push.
+4. Run nasiko agents sync to send the session.
+Three to five such sessions give you a first dataset. A meaningful score needs many more.
+Step 8a: Run an eval in the dashboard
+1. Open Evals in the sidebar. The page is a three-step stepper.
+2. Sessions. Every Claude Code session is listed. The ones that can't become a task say why (see When something doesn't work below). Tick the usable ones. If GitHub isn't connected yet, the page asks you to connect it here.
+3. Click Generate evals dataset. The server links each session to its commit, rewrites the request as an issue, builds a test image and runs the tests to check the task. Progress shows as "Building and testing tasks: N of M done". This takes minutes per task, and you can leave and come back.
+4. Dataset. Tick the tasks marked Verified and the models to compare. The model your sessions used is ticked already.
+5. Click Run evals. Every ticked task runs on every ticked model. One attempt can take up to 45 minutes.
+6. Compare. A table with one row per task and one column per model, plus Original, the session that did the work. Each cell shows a score out of 100 (the share of the failing tests the model fixed, or 0 if it broke others), the cost from the router and the time. The best score in each row is marked. The run is saved under Saved evals, and its link is in the URL.
+Step 8b: Run the same eval with the CLI
+nasiko eval harnesses                          # GitHub connected? chat history kept? evals on?
+nasiko eval sessions --harness claude          # each session: usable, or why not
+
+nasiko eval datasets create --limit 5 --wait   # the 5 newest usable sessions
+#   or pick sessions: --session <id> --session <id>
+nasiko eval datasets ls
+nasiko eval tasks <dataset-id>                 # each task and its status
+
+nasiko eval runs create --dataset <dataset-id> \
+ --model gpt-4o --model gpt-4o-mini --wait    # LLM config names from step 5
+nasiko eval runs show <run-id>                 # each attempt: score, cost, time, why it failed
+nasiko eval report <run-id> --format md        # resolved rate, cost and savings per model
+Other useful commands:
+nasiko eval review <task-id> --clarity 0 --validity 1 --effort "15 min - 1 hour"
+                                              # judge a task the reviewer models couldn't
+nasiko eval runs cancel <run-id>
+nasiko eval runs rm <run-id>
+nasiko eval datasets rm <dataset-id>
+To work on the pipeline without a server, nasiko eval local runs the same steps on your machine from local Claude Code logs, local git and Docker (nasiko eval local init, then --help).
+When something doesn't work
+What you see
+	What to do
+	Evals page: "This server doesn't run evals"
+	EVAL_ENABLED=true is missing from .env. Add it and run docker compose up -d again
+	Evals page: "Connect a coding harness"
+	Run nasiko agents setup (step 6)
+	Session: "Synced without chat history"
+	It was reported with --no-content. Reconnect without it and make a new session
+	Session: "Repository unknown: sync it again"
+	Run nasiko agents sync again
+	Session: "Repository not on GitHub"
+	Only GitHub repositories are supported. Push the repository to GitHub
+	Session: "Connect GitHub to use it"
+	Run nasiko github connect (step 4)
+	Session: "Your GitHub account can't read its repository"
+	Connect the GitHub account that owns or can read the repository
+	Session: "Edited no files"
+	Only sessions that changed code can become tasks
+	"None of these sessions could be linked to a single commit"
+	Commit the session's work as one commit (or an unbroken run of commits) and push it within two hours
+	A task stays Not usable
+	Its tests didn't fail before the fix and pass after it, or the reviewer models found the request unclear. Try a change with a clearer test
+	A run is refused before it starts
+	The model has no price, or EVAL_ROUTER_URL is missing
+	Anything else
+	docker compose logs -f server, and ask on Discord
+	Resources
+Topic
+	Where
+	Replay evals: pipeline, CLI, API, sandboxing, known gaps
+	docs/EVALS.md
+	Pipeline logic (pure, no I/O)
+	evals/
+	Job queue, workers and /api/evals/*
+	server/src/evals/
+	Container runner for attempts and grading
+	runtime/src/batch.rs
+	How cost is attributed
+	docs/TOKEN_ATTRIBUTION.md
+	Overview and quick start
+	README.md
+	Code standards
+	docs/CLEAN_CODE_GUIDE.md, CONTRIBUTING.md
+	Help
+	Discord, GitHub issues
+	Paths are relative to the root of the public repository.
+Rules
+* Teams of 1 to 4 people.
+* All code written during the event; existing libraries and the Nasiko codebase may be used and extended.
+* All model calls go through the Nasiko LLM Router, so every reported cost is the router's figure.
+* Don't train or tune on the hidden tests, and don't let them leak into what the agent sees.
+* Don't commit API keys or private session data. Use the router, Nasiko's encrypted secrets, and public repositories for anything you publish.
+* Submissions stay the team's own; contributions to the Nasiko repo fall under its Apache-2.0 license.

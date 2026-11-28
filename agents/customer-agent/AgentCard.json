@@ -1,0 +1,31 @@
+{
+  "name": "customer-agent",
+  "version": "1.0.0",
+  "description": "Customer intake agent for conversational voice & text dispute filing, intent classification, and claim ticket normalization.",
+  "framework": "node",
+  "protocolVersion": "1.0",
+  "preferredTransport": "JSONRPC",
+  "transport": "http",
+  "url": "http://localhost:8001/",
+  "capabilities": {
+    "chat_agent": true,
+    "streaming": true,
+    "pushNotifications": false,
+    "stateTransitionHistory": true
+  },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["application/json", "text/plain"],
+  "skills": [
+    {
+      "id": "dispute-intake",
+      "name": "Dispute Intake",
+      "description": "Extracts merchant name, transaction timestamp, reason code, and user narrative from voice or text.",
+      "tags": ["intake", "voice", "dispute", "elevenlabs"],
+      "examples": [
+        "I was charged ₹1,499 at Electronics Hub but I was at home.",
+        "Report an unauthorized UPI debit of ₹500."
+      ]
+    }
+  ],
+  "tags": ["trustpulse", "customer", "intake", "talk-n-ops"]
+}

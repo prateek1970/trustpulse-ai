@@ -1,0 +1,30 @@
+{
+  "name": "resolution-agent",
+  "version": "1.0.0",
+  "description": "Resolution agent for arbitrating dispute outcomes, straight-through processing decisions, and triggering Human-in-the-Loop escalation.",
+  "framework": "node",
+  "protocolVersion": "1.0",
+  "preferredTransport": "JSONRPC",
+  "transport": "http",
+  "url": "http://localhost:8005/",
+  "capabilities": {
+    "chat_agent": true,
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": true
+  },
+  "defaultInputModes": ["application/json", "text/plain"],
+  "defaultOutputModes": ["application/json"],
+  "skills": [
+    {
+      "id": "dispute-arbitration",
+      "name": "Dispute Arbitration & HITL",
+      "description": "Applies bank dispute policy thresholds and issues resolution notices or pauses for operator approval.",
+      "tags": ["resolution", "hitl", "policy"],
+      "examples": [
+        "Evaluate arbitration for dispute dsp_441829"
+      ]
+    }
+  ],
+  "tags": ["trustpulse", "resolution", "hitl"]
+}

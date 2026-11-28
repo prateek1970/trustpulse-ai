@@ -1,0 +1,30 @@
+{
+  "name": "investigator-agent",
+  "version": "1.0.0",
+  "description": "Investigator agent that compiles objective digital forensics, Paytm transaction metadata, and IP telemetry.",
+  "framework": "node",
+  "protocolVersion": "1.0",
+  "preferredTransport": "JSONRPC",
+  "transport": "http",
+  "url": "http://localhost:8002/",
+  "capabilities": {
+    "chat_agent": true,
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": true
+  },
+  "defaultInputModes": ["application/json", "text/plain"],
+  "defaultOutputModes": ["application/json"],
+  "skills": [
+    {
+      "id": "payment-forensics",
+      "name": "Payment Forensics",
+      "description": "Inspects Paytm backend gateway records, auth codes, and location telemetry.",
+      "tags": ["paytm", "forensics", "investigation"],
+      "examples": [
+        "Forensic check for Order ORD_PTM_20261128_01"
+      ]
+    }
+  ],
+  "tags": ["trustpulse", "forensics", "investigation"]
+}
