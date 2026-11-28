@@ -110,59 +110,59 @@ export const DisputeWizard: React.FC<DisputeWizardProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
+    <div className="fixed inset-0 bg-[#292B2B]/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-[#FFFFFF] border border-[#A6ABA3] rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors p-1"
+          className="absolute top-4 right-4 text-[#919193] hover:text-[#292B2B] transition-colors p-1"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-1">
-          <Bot className="w-5 h-5 text-indigo-400" />
+        <h3 className="text-lg font-bold text-[#292B2B] flex items-center gap-2 mb-1">
+          <Bot className="w-5 h-5 text-[#257A95]" />
           File Transaction Dispute
         </h3>
-        <p className="text-xs text-slate-400 mb-4">
-          Autonomous investigation &amp; resolution coordinated via Nasiko A2A.
+        <p className="text-xs text-[#292B2B]/70 mb-4">
+          Autonomous multi-agent investigation coordinated via Nasiko A2A.
         </p>
 
         {resolutionVerdict ? (
           <div className="space-y-4 py-4">
             <div className={`p-4 rounded-xl border ${
               resolutionVerdict.status === 'AUTO_RESOLVED' 
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                ? 'bg-[#D3A6B3]/35 border-[#D3A6B3] text-[#292B2B]'
+                : 'bg-[#D4CA99]/55 border-[#A6ABA3] text-[#292B2B]'
             }`}>
               <div className="flex items-center gap-2 font-bold text-sm mb-1">
                 {resolutionVerdict.status === 'AUTO_RESOLVED' ? (
                   <>
-                    <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                    <ShieldCheck className="w-5 h-5 text-[#257A95]" />
                     Auto-Approved via Straight-Through Processing (STP)
                   </>
                 ) : (
                   <>
-                    <AlertCircle className="w-5 h-5 text-amber-400" />
+                    <AlertCircle className="w-5 h-5 text-[#B52B20]" />
                     Escalated for Human-in-the-Loop Review
                   </>
                 )}
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed mb-3">
+              <p className="text-xs text-[#292B2B]/85 leading-relaxed mb-3">
                 {resolutionVerdict.resolution_summary || resolutionVerdict.explanation || 'Your dispute has been processed by trustpulse-agent on Nasiko.'}
               </p>
 
               <button
                 type="button"
                 onClick={() => handleSpeakVerdict(resolutionVerdict.resolution_summary || resolutionVerdict.explanation || 'Investigation completed.')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/40 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#257A95] hover:bg-[#185D73] text-white transition-colors"
               >
                 {isPlayingAudio ? (
                   <>
-                    <Square className="w-3.5 h-3.5 text-red-400" /> Stop Spoken Verdict
+                    <Square className="w-3.5 h-3.5 text-[#B52B20]" /> Stop Spoken Verdict
                   </>
                 ) : (
                   <>
-                    <Volume2 className="w-3.5 h-3.5 text-indigo-400" /> Listen to AI Verdict (ElevenLabs Voice)
+                    <Volume2 className="w-3.5 h-3.5 text-white" /> Listen to AI Verdict (ElevenLabs Voice)
                   </>
                 )}
               </button>
@@ -170,29 +170,29 @@ export const DisputeWizard: React.FC<DisputeWizardProps> = ({
 
             <button
               onClick={onClose}
-              className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs shadow-lg transition-all"
+              className="w-full py-2.5 rounded-xl bg-[#257A95] hover:bg-[#185D73] text-white font-medium text-xs shadow-sm transition-all"
             >
               Done & Return to Dashboard
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="bg-slate-950 p-3 rounded-xl border border-slate-800/80 text-xs">
-              <div className="flex justify-between text-slate-400 mb-1">
-                <span>Order ID: <strong className="text-white font-mono">{selectedTxn.orderId}</strong></span>
-                <span>Amount: <strong className="text-white">₹{selectedTxn.amount.toFixed(2)}</strong></span>
+            <div className="bg-[#D4CA99]/45 p-3 rounded-xl border border-[#A6ABA3] text-xs">
+              <div className="flex justify-between text-[#292B2B]/80 mb-1">
+                <span>Order ID: <strong className="text-[#257A95] font-mono">{selectedTxn.orderId}</strong></span>
+                <span>Amount: <strong className="text-[#292B2B]">₹{selectedTxn.amount.toFixed(2)}</strong></span>
               </div>
-              <div className="text-slate-400">
-                Merchant: <strong className="text-white">{selectedTxn.merchantName}</strong>
+              <div className="text-[#292B2B]/80">
+                Merchant: <strong className="text-[#292B2B]">{selectedTxn.merchantName}</strong>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Dispute Reason</label>
+              <label className="block text-xs font-semibold text-[#292B2B] mb-1">Dispute Reason</label>
               <select
                 value={reasonCode}
                 onChange={e => setReasonCode(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                className="w-full bg-[#F5F2EA] border border-[#A6ABA3] rounded-xl px-3 py-2 text-xs text-[#292B2B] focus:outline-none focus:border-[#257A95]"
               >
                 <option value="UNAUTHORIZED_TRANSACTION">Unauthorized / Suspected Fraud</option>
                 <option value="MERCHANDISE_NOT_RECEIVED">Merchandise or Service Not Delivered</option>
@@ -202,18 +202,18 @@ export const DisputeWizard: React.FC<DisputeWizardProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">Cardholder Narrative (Voice or Text)</label>
+              <label className="block text-xs font-semibold text-[#292B2B] mb-1">Cardholder Narrative (Voice or Text)</label>
               <textarea
                 rows={3}
                 value={statement}
                 onChange={e => setStatement(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-indigo-500 resize-none font-sans"
+                className="w-full bg-[#F5F2EA] border border-[#A6ABA3] rounded-xl p-3 text-xs text-[#292B2B] focus:outline-none focus:border-[#257A95] resize-none font-sans"
               />
             </div>
 
             {activeStep && (
-              <div className="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/30 text-indigo-300 text-xs flex items-center gap-2 animate-pulse">
-                <Loader2 className="w-4 h-4 animate-spin shrink-0 text-indigo-400" />
+              <div className="p-3 rounded-xl bg-[#D3A6B3]/35 border border-[#D3A6B3] text-[#292B2B] text-xs flex items-center gap-2 animate-pulse">
+                <Loader2 className="w-4 h-4 animate-spin shrink-0 text-[#257A95]" />
                 <span>{activeStep}</span>
               </div>
             )}
@@ -221,7 +221,7 @@ export const DisputeWizard: React.FC<DisputeWizardProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-semibold text-xs shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all"
+              className="w-full py-2.5 rounded-xl bg-[#257A95] hover:bg-[#185D73] disabled:opacity-50 text-white font-semibold text-xs shadow-sm flex items-center justify-center gap-2 transition-all"
             >
               {submitting ? (
                 <>

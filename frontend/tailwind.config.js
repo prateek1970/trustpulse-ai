@@ -7,7 +7,35 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      fontFamily: {
+        display: ['"Dancing Script"', '"Brush Script MT"', 'cursive'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        mono: ['JetBrains Mono', 'Fira Code', 'Courier New', 'monospace'],
+      },
       colors: {
+        canvas: '#F5F2EA',
+        secondaryBg: '#D4CA99',
+        card: '#FFFFFF',
+        cerulean: {
+          DEFAULT: '#257A95',
+          hover: '#185D73',
+        },
+        vermilion: {
+          DEFAULT: '#B52B20',
+          hover: '#962219',
+        },
+        highlight: '#D3A6B3',
+        borderMuted: '#A6ABA3',
+        ink: '#292B2B',
+        warmGray: '#919193',
+        brand: {
+          50: '#F5F2EA',
+          100: '#D4CA99',
+          500: '#257A95',
+          600: '#257A95',
+          700: '#185D73',
+          900: '#292B2B',
+        },
         navy: {
           950: '#050814',
           900: '#0A0F24',
@@ -43,21 +71,17 @@ export default {
           600: '#0284C7',
         }
       },
-      fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'Courier New', 'monospace'],
-      },
       boxShadow: {
         'glow-indigo': '0 0 25px -5px rgba(99, 102, 241, 0.4)',
         'glow-purple': '0 0 25px -5px rgba(168, 85, 247, 0.4)',
         'glow-cyan': '0 0 25px -5px rgba(14, 165, 233, 0.4)',
-        'card': '0 4px 20px -2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05)',
-        'card-hover': '0 10px 30px -5px rgba(99, 102, 241, 0.2), 0 0 0 1px rgba(99, 102, 241, 0.3)',
+        'card': '0 4px 20px -2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.05)',
+        'card-hover': '0 10px 30px -5px rgba(37, 122, 149, 0.2), 0 0 0 1px rgba(37, 122, 149, 0.3)',
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'hero-glow': 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.25), transparent)',
-        'card-gradient': 'linear-gradient(135deg, rgba(21, 31, 56, 0.7) 0%, rgba(15, 23, 42, 0.6) 100%)',
+        'hero-glow': 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(37, 122, 149, 0.15), transparent)',
+        'card-gradient': 'linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(245, 242, 234, 0.8) 100%)',
       }
     },
   },

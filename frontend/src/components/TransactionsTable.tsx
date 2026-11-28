@@ -114,14 +114,14 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({ onSelectDi
   };
 
   return (
-    <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 shadow-xl">
+    <div className="bg-[#FFFFFF] border border-[#A6ABA3] rounded-2xl p-6 shadow-sm">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-indigo-400" />
+          <h2 className="text-base font-bold text-[#292B2B] flex items-center gap-2">
+            <CreditCard className="w-5 h-5 text-[#257A95]" />
             Recent Cardholder Transactions (Paytm Staging)
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#292B2B]/70 mt-0.5">
             Rule 7 & 8: Never trust client success. Every order is verified server-to-server.
           </p>
         </div>
@@ -136,45 +136,45 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({ onSelectDi
         </button>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-xl border border-[#A6ABA3]">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-slate-800 text-slate-400 font-semibold">
-              <th className="pb-3 px-3">Order ID</th>
-              <th className="pb-3 px-3">Merchant</th>
-              <th className="pb-3 px-3">Amount</th>
-              <th className="pb-3 px-3">Mode</th>
-              <th className="pb-3 px-3">Backend Verification</th>
-              <th className="pb-3 px-3 text-right">Action</th>
+            <tr className="border-b border-[#A6ABA3] bg-[#D4CA99]/55 text-[#292B2B] font-semibold">
+              <th className="py-3 px-4">Order ID</th>
+              <th className="py-3 px-4">Merchant</th>
+              <th className="py-3 px-4">Amount</th>
+              <th className="py-3 px-4">Mode</th>
+              <th className="py-3 px-4">Backend Verification</th>
+              <th className="py-3 px-4 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60 text-slate-200">
+          <tbody className="divide-y divide-[#A6ABA3]/60 text-[#292B2B]">
             {transactions.map((txn) => (
-              <tr key={txn.orderId} className="hover:bg-slate-800/30 transition-colors">
-                <td className="py-3 px-3 font-mono font-medium text-indigo-300">{txn.orderId}</td>
-                <td className="py-3 px-3">{txn.merchantName}</td>
-                <td className="py-3 px-3 font-semibold text-white">₹{txn.amount.toFixed(2)}</td>
-                <td className="py-3 px-3 text-slate-400">{txn.paymentMode}</td>
-                <td className="py-3 px-3">
+              <tr key={txn.orderId} className="hover:bg-[#D3A6B3]/20 transition-colors">
+                <td className="py-3 px-4 font-mono font-semibold text-[#257A95]">{txn.orderId}</td>
+                <td className="py-3 px-4">{txn.merchantName}</td>
+                <td className="py-3 px-4 font-bold text-[#292B2B]">₹{txn.amount.toFixed(2)}</td>
+                <td className="py-3 px-4 text-[#292B2B]/75">{txn.paymentMode}</td>
+                <td className="py-3 px-4">
                   {txn.verified ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">
-                      <CheckCircle2 className="w-3 h-3" /> S2S Verified
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#D3A6B3]/45 text-[#292B2B] border border-[#D3A6B3] font-medium">
+                      <CheckCircle2 className="w-3 h-3 text-[#257A95]" /> S2S Verified
                     </span>
                   ) : (
                     <button
                       onClick={() => handleVerifyBackend(txn.orderId)}
                       disabled={verifyingId === txn.orderId}
-                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium hover:bg-amber-500/20"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#D4CA99] text-[#292B2B] border border-[#A6ABA3] font-medium hover:bg-[#D4CA99]/80 transition-colors"
                     >
-                      <RefreshCw className={`w-3 h-3 ${verifyingId === txn.orderId ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-3 h-3 text-[#257A95] ${verifyingId === txn.orderId ? 'animate-spin' : ''}`} />
                       Verify on Paytm
                     </button>
                   )}
                 </td>
-                <td className="py-3 px-3 text-right">
+                <td className="py-3 px-4 text-right">
                   <button
                     onClick={() => onSelectDispute(txn)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-600/20 text-rose-300 border border-rose-500/30 hover:bg-rose-600 hover:text-white transition-all font-medium text-xs shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#B52B20] hover:bg-[#962219] text-white transition-all font-medium text-xs shadow-sm"
                   >
                     <ShieldAlert className="w-3.5 h-3.5" /> File Dispute
                   </button>
