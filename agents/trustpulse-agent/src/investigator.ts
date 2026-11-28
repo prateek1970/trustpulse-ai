@@ -138,6 +138,7 @@ export class PaymentInvestigator {
     if (isUnderThreshold && hasCleanHistory) {
       evidence.push(`Claimed amount (₹${claimedAmount.toFixed(2)}) is within ₹${this.AUTO_RESOLUTION_LIMIT_INR.toFixed(2)} auto-approval limit`);
       evidence.push('Zero prior dispute claims in account history');
+      explanation = 'Transaction verified as SUCCESSFUL via Paytm gateway. Straight-through processing approved based on low risk score & clean dispute history.';
       requiresHumanReview = false;
       riskScore = 12.5;
       confidenceScore = 0.96;
@@ -147,9 +148,11 @@ export class PaymentInvestigator {
     } else {
       if (!isUnderThreshold) {
         evidence.push(`Claimed amount (₹${claimedAmount.toFixed(2)}) exceeds ₹${this.AUTO_RESOLUTION_LIMIT_INR.toFixed(2)} STP threshold`);
+        explanation = `Transaction amount (₹${claimedAmount.toFixed(2)}) exceeds automatic threshold (₹${this.AUTO_RESOLUTION_LIMIT_INR.toFixed(2)}). Escalated for Human-in-the-Loop review.`;
       }
       if (!hasCleanHistory) {
         evidence.push(`Customer has ${metadata.prior_disputes_count} prior disputes on file`);
+        explanation = `Customer dispute frequency exceeds automatic threshold (${metadata.prior_disputes_count} prior disputes). Escalated for Human-in-the-Loop review.`;
       }
       requiresHumanReview = true;
       riskScore = !isUnderThreshold ? 38.0 : 55.0;

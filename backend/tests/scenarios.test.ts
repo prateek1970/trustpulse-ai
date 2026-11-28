@@ -141,8 +141,10 @@ describe('Step 19: Core Operational Scenarios Test Suite', () => {
       }
     };
 
-    // Force call to nonexistent host via config fallback
+    // Force call to offline agent via fetch rejection
+    const fetchSpy = jest.spyOn(global, 'fetch').mockImplementation(() => Promise.reject(new Error('Agent offline')));
     const result = await NasikoService.investigatePaymentIssue(mockInput);
+    fetchSpy.mockRestore();
     expect(result).toBeDefined();
     expect(result.source).toBe('RESILIENT_FALLBACK_RUNNER');
     expect(result.provisionalCreditEligible).toBe(true);
