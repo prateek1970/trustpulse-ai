@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { VoiceWidget } from './components/VoiceWidget';
 import { TransactionsTable, Transaction } from './components/TransactionsTable';
 import { DisputeWizard } from './components/DisputeWizard';
 import { HitlCockpit } from './components/HitlCockpit';
+import { AboutPage } from './components/AboutPage';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'cardholder' | 'ops'>('cardholder');
   const [selectedTxn, setSelectedTxn] = useState<Transaction | null>(null);
   const [voiceTranscript, setVoiceTranscript] = useState<string>('');
 
@@ -25,18 +26,25 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
-      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+    <div className="min-h-screen bg-[#F5F2EA] text-[#292B2B] flex flex-col font-sans">
+      <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
-        {activeTab === 'cardholder' ? (
-          <>
-            <VoiceWidget onVoiceTranscript={handleVoiceTranscript} />
-            <TransactionsTable onSelectDispute={txn => setSelectedTxn(txn)} />
-          </>
-        ) : (
-          <HitlCockpit />
-        )}
+        <Routes>
+          <Route path="/" element={<AboutPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route
+            path="/portal"
+            element={
+              <>
+                <VoiceWidget onVoiceTranscript={handleVoiceTranscript} />
+                <TransactionsTable onSelectDispute={txn => setSelectedTxn(txn)} />
+              </>
+            }
+          />
+          <Route path="/ops" element={<HitlCockpit />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
 
         {selectedTxn && (
           <DisputeWizard
@@ -53,7 +61,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-900 py-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-[#A6ABA3] bg-[#D4CA99]/50 py-4 text-center text-xs text-[#292B2B]/80">
         TrustPulse AI &bull; Built for TALK-N-OPS AI Buildathon &bull; Powered by Nasiko, ElevenLabs &amp; Paytm Staging
       </footer>
     </div>

@@ -39,14 +39,14 @@ export const HitlCockpit: React.FC = () => {
   };
 
   return (
-    <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 shadow-xl">
+    <div className="bg-[#FFFFFF] border border-[#A6ABA3] rounded-2xl p-6 shadow-sm">
       <div className="flex items-center justify-between mb-5">
         <div>
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <UserCheck className="w-5 h-5 text-indigo-400" />
+          <h2 className="text-base font-bold text-[#292B2B] flex items-center gap-2">
+            <UserCheck className="w-5 h-5 text-[#257A95]" />
             Human-in-the-Loop (HITL) Operations Review Queue
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#292B2B]/70 mt-0.5">
             Claims exceeding STP limits or flagged with high risk scores requiring analyst sign-off.
           </p>
         </div>
@@ -54,15 +54,15 @@ export const HitlCockpit: React.FC = () => {
         <button
           onClick={fetchQueue}
           disabled={loading}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#257A95] hover:bg-[#185D73] text-white text-xs font-medium transition-colors shadow-sm"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh Queue
         </button>
       </div>
 
       {queue.length === 0 ? (
-        <div className="py-12 text-center text-slate-500 text-xs border border-dashed border-slate-800 rounded-xl">
-          <ShieldAlert className="w-8 h-8 text-slate-600 mx-auto mb-2" />
+        <div className="py-12 text-center text-[#292B2B]/75 text-xs bg-[#D4CA99]/35 border border-dashed border-[#A6ABA3] rounded-xl">
+          <ShieldAlert className="w-8 h-8 text-[#919193] mx-auto mb-2" />
           No disputes currently pending Human-in-the-Loop review. All low-risk claims auto-resolved via STP!
         </div>
       ) : (
@@ -70,32 +70,32 @@ export const HitlCockpit: React.FC = () => {
           {queue.map(item => (
             <div
               key={item.id}
-              className="bg-slate-950/80 border border-slate-800/80 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+              className="bg-[#F5F2EA] border border-[#A6ABA3] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-indigo-400">{item.order_id}</span>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium">
+                  <span className="font-mono text-xs font-semibold text-[#257A95]">{item.order_id}</span>
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#D3A6B3] text-[#292B2B] font-semibold">
                     Risk Score: {item.risk_score || '38'}/100
                   </span>
-                  <span className="text-xs font-bold text-white">₹{parseFloat(item.claimed_amount).toFixed(2)}</span>
+                  <span className="text-xs font-bold text-[#292B2B]">₹{parseFloat(item.claimed_amount).toFixed(2)}</span>
                 </div>
-                <p className="text-xs text-slate-300">{item.customer_statement}</p>
-                <p className="text-[11px] text-slate-500 italic">Merchant: {item.merchant_name} | Reason: {item.reason_code}</p>
+                <p className="text-xs text-[#292B2B]">{item.customer_statement}</p>
+                <p className="text-[11px] text-[#292B2B]/70 italic">Merchant: {item.merchant_name} | Reason: {item.reason_code}</p>
               </div>
 
               <div className="flex items-center gap-2 self-end md:self-auto shrink-0">
                 <button
                   onClick={() => handleDecision(item.id, 'APPROVED')}
                   disabled={processingId === item.id}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium shadow-md shadow-emerald-600/20 transition-all"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#257A95] hover:bg-[#185D73] text-white text-xs font-medium shadow-sm transition-all"
                 >
                   <Check className="w-3.5 h-3.5" /> Approve Credit
                 </button>
                 <button
                   onClick={() => handleDecision(item.id, 'REJECTED')}
                   disabled={processingId === item.id}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-medium shadow-md shadow-rose-600/20 transition-all"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#B52B20] hover:bg-[#962219] text-white text-xs font-medium shadow-sm transition-all"
                 >
                   <X className="w-3.5 h-3.5" /> Reject Claim
                 </button>
