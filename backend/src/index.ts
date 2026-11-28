@@ -12,7 +12,20 @@ import { errorHandler } from './middleware/error.middleware';
 const app = express();
 
 // Middlewares
-app.use(cors({ origin: config.corsOrigin, credentials: true }));
+const allowedOrigins = Array.from(
+  new Set([config.corsOrigin, 'http://localhost:3000', 'http://localhost:3001'])
+);
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
+    credentials: true,
+  })
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:5001/api/v1';
+const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1';
 
 export interface DisputePayload {
   orderId: string;
@@ -8,105 +8,91 @@ export interface DisputePayload {
   voiceSessionId?: string;
 }
 
+async function requestJson<T = any>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, init);
+  let data: any = null;
+  try {
+    data = await res.json();
+  } catch {
+    throw new Error(`Server returned invalid response (HTTP ${res.status})`);
+  }
+
+  if (!res.ok || data?.success === false) {
+    const message = data?.error?.message || data?.message || `Request failed (HTTP ${res.status})`;
+    throw new Error(message);
+  }
+
+  return data as T;
+}
+
 export const api = {
   // Paytm Payments
-  getTransactions: async () => {
-    const res = await fetch(`${API_BASE}/payments/transactions`);
-    return res.json();
-  },
+  getTransactions: () => requestJson('/payments/transactions'),
 
-  createOrder: async (amount: number, merchantName?: string, paymentMode?: string) => {
-    const res = await fetch(`${API_BASE}/payments/create-order`, {
+  createOrder: (amount: number, merchantName?: string, paymentMode?: string) =>
+    requestJson('/payments/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ amount, merchantName, paymentMode })
-    });
-    return res.json();
-  },
+    }),
 
-  initiatePayment: async (orderId: string, amount: number) => {
-    const res = await fetch(`${API_BASE}/payments/paytm/initiate`, {
+  initiatePayment: (orderId: string, amount: number) =>
+    requestJson('/payments/paytm/initiate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderId, amount: Number(amount) })
-    });
-    return res.json();
-  },
+    }),
 
-  verifyPayment: async (orderId: string) => {
-    const res = await fetch(`${API_BASE}/payments/paytm/verify`, {
+  verifyPayment: (orderId: string) =>
+    requestJson('/payments/paytm/verify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderId })
-    });
-    return res.json();
-  },
+    }),
 
   // Disputes & Investigations
-  createDispute: async (payload: DisputePayload) => {
-    const res = await fetch(`${API_BASE}/disputes`, {
+  createDispute: (payload: DisputePayload) =>
+    requestJson('/disputes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
-    });
-    return res.json();
-  },
+    }),
 
-  investigateDispute: async (disputeId: string) => {
-    const res = await fetch(`${API_BASE}/disputes/investigate`, {
+  investigateDispute: (disputeId: string) =>
+    requestJson('/disputes/investigate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ disputeId })
-    });
-    return res.json();
-  },
+    }),
 
-  getDisputes: async () => {
-    const res = await fetch(`${API_BASE}/disputes`);
-    return res.json();
-  },
+  getDisputes: () => requestJson('/disputes'),
 
-  getDisputeById: async (id: string) => {
-    const res = await fetch(`${API_BASE}/disputes/${id}`);
-    return res.json();
-  },
+  getDisputeById: (id: string) => requestJson(`/disputes/${id}`),
 
   // Talk-N-Ops Voice (ElevenLabs & Web Speech API)
-  getVoiceSession: async () => {
-    const res = await fetch(`${API_BASE}/voice/elevenlabs/session`);
-    return res.json();
-  },
+  getVoiceSession: () => requestJson('/voice/elevenlabs/session'),
 
-  synthesizeSpeech: async (text: string, voiceId?: string) => {
-    const res = await fetch(`${API_BASE}/voice/synthesize`, {
+  synthesizeSpeech: (text: string, voiceId?: string) =>
+    requestJson('/voice/synthesize', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, voiceId })
-    });
-    return res.json();
-  },
+    }),
 
-  parseVoiceStatement: async (statement: string) => {
-    const res = await fetch(`${API_BASE}/voice/parse`, {
+  parseVoiceStatement: (statement: string) =>
+    requestJson('/voice/parse', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ statement })
-    });
-    return res.json();
-  },
+    }),
 
   // Operations HITL
-  getHitlQueue: async () => {
-    const res = await fetch(`${API_BASE}/ops/hitl/queue`);
-    return res.json();
-  },
+  getHitlQueue: () => requestJson('/ops/hitl/queue'),
 
-  submitHitlDecision: async (disputeId: string, decision: 'APPROVED' | 'REJECTED', notes: string) => {
-    const res = await fetch(`${API_BASE}/ops/hitl/decision`, {
+  submitHitlDecision: (disputeId: string, decision: 'APPROVED' | 'REJECTED', notes: string) =>
+    requestJson('/ops/hitl/decision', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ disputeId, decision, notes })
-    });
-    return res.json();
-  }
+    })
 };

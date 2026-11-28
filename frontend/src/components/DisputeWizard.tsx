@@ -24,6 +24,7 @@ export const DisputeWizard: React.FC<DisputeWizardProps> = ({
   );
   const [submitting, setSubmitting] = useState(false);
   const [activeStep, setActiveStep] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [resolutionVerdict, setResolutionVerdict] = useState<any>(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const audioRef = React.useRef<HTMLAudioElement | null>(null);
@@ -71,6 +72,7 @@ export const DisputeWizard: React.FC<DisputeWizardProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setErrorMsg(null);
 
     try {
       setActiveStep('1. trustpulse-agent: Ingesting claim & voice transcript...');
@@ -102,7 +104,7 @@ export const DisputeWizard: React.FC<DisputeWizardProps> = ({
         onDisputeCreated();
       }
     } catch (err: any) {
-      alert(`Error creating dispute: ${err.message}`);
+      setErrorMsg(err?.message || 'Unable to launch Nasiko multi-agent investigation.');
     } finally {
       setSubmitting(false);
       setActiveStep(null);
@@ -215,6 +217,13 @@ export const DisputeWizard: React.FC<DisputeWizardProps> = ({
               <div className="p-3 rounded-xl bg-[#D3A6B3]/35 border border-[#D3A6B3] text-[#292B2B] text-xs flex items-center gap-2 animate-pulse">
                 <Loader2 className="w-4 h-4 animate-spin shrink-0 text-[#257A95]" />
                 <span>{activeStep}</span>
+              </div>
+            )}
+
+            {errorMsg && (
+              <div className="p-3 rounded-xl bg-[#B52B20]/10 border border-[#B52B20] text-[#B52B20] text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{errorMsg}</span>
               </div>
             )}
 

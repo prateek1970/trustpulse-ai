@@ -129,7 +129,7 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({ onSelectDi
         <button
           onClick={handleSimulateNewCheckout}
           disabled={isCreatingCheckout}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold shadow-lg shadow-indigo-600/25 transition-all"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#257A95] hover:bg-[#185D73] disabled:opacity-50 text-white text-xs font-semibold shadow-sm transition-all"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isCreatingCheckout ? 'animate-spin' : ''}`} />
           {isCreatingCheckout ? 'Initiating Gateway...' : '+ Simulate Paytm Checkout'}
