@@ -8,7 +8,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Dancing Script"', '"Brush Script MT"', 'cursive'],
+        display: ['"Quintessential"', '"Bonheur Royale"', '"Snell Roundhand"', '"Dancing Script"', 'cursive'],
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'Courier New', 'monospace'],
       },
