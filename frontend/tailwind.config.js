@@ -7,7 +7,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Dancing Script"', '"Brush Script MT"', 'cursive'],
+        display: ['"Quintessential"', '"Bonheur Royale"', '"Snell Roundhand"', 'cursive'],
       },
       colors: {
         canvas: '#F5F2EA',
